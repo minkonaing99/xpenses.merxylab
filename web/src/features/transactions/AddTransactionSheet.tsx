@@ -9,13 +9,12 @@ import {
 } from "../../api/hooks";
 import type { Transaction, TxnType } from "../../api/types";
 import { ApiError } from "../../lib/api";
-import { bahtToSatang, formatSatang } from "../../lib/money";
+import { bahtToSatang } from "../../lib/money";
 import { today } from "../../lib/format";
 import { buildTemplates, type TxnTemplate } from "../../lib/templates";
 import {
   mergeTemplates,
   readFavoriteTemplates,
-  templateKey,
   toggleFavoriteTemplate,
   writeFavoriteTemplates,
 } from "../../lib/favoriteTemplates";
@@ -23,8 +22,9 @@ import { Button } from "../../ui/Button";
 import { Segmented } from "../../ui/Segmented";
 import { MoneyInput } from "../../ui/MoneyInput";
 import { Sheet } from "../../ui/Sheet";
-import { Select } from "../../ui/Select";
+import { CategoryPicker } from "./CategoryPicker";
 import { Chips } from "./Chips";
+import { TemplateRow } from "./TemplateRow";
 import "./AddTransactionSheet.css";
 
 const TYPES: { value: TxnType; label: string }[] = [
@@ -68,6 +68,7 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
     () => mergeTemplates(favorites, buildTemplates(recent.data ?? [])),
     [favorites, recent.data],
   );
+  const accountIds = useMemo(() => new Set((accounts.data ?? []).map((a) => a.id)), [accounts.data]);
   const catNames = useMemo(() => {
     const m = new Map<string, string>();
     (categories.data ?? []).forEach((c) => m.set(c.id, c.name));
@@ -127,12 +128,8 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
   }, [open, editing, accounts.data]);
 
   const satang = bahtToSatang(amount);
-  const valid = useMemo(() => {
-    if (!satang || satang <= 0) return false;
-    if (type === "expense") return !!categoryId && !!accountId;
-    if (type === "income") return !!accountId;
-    return !!fromId && !!toId && fromId !== toId;
-  }, [satang, type, categoryId, accountId, fromId, toId]);
+  const hint = missingField({ type, satang, categoryId, accountId, fromId, toId });
+  const valid = hint === null;
 
   const busy = create.isPending || update.isPending || remove.isPending;
 
@@ -193,33 +190,8 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
           label="Transaction type"
         />
 
-        {!editing && templates.length > 0 && (
-          <div className="add__repeat" aria-label="Repeat a recent transaction">
-            {templates.map((t) => {
-              const favorite = favorites.some((item) => templateKey(item) === templateKey(t));
-              const stale = !(accounts.data ?? []).some((account) => account.id === t.accountId)
-                || (!!t.categoryId && !(categories.data ?? []).some((category) => category.id === t.categoryId));
-              return <div className="add__template" key={templateKey(t)}>
-              <button type="button" className="add__chip" disabled={favorite && stale} onClick={() => applyTemplate(t)}>
-                <span className="add__chip-label">
-                  {t.note?.trim() || catNames.get(t.categoryId ?? "") || (t.type === "income" ? "Income" : "Expense")}
-                </span>
-                <span className="add__chip-amt num">
-                  <span className="num__baht">฿</span>
-                  {formatSatang(t.amount)}
-                </span>
-              </button>
-              <button type="button" className="add__favorite" onClick={() => toggleFavorite(t)}
-                aria-label={`${favorite ? "Remove" : "Add"} favorite template`}>
-                {favorite ? "Saved" : "Save"}
-              </button>
-              {favorite && stale && <span className="add__stale">Account or category was deleted. Remove this favorite.</span>}
-              </div>;
-            })}
-          </div>
-        )}
-
         <label className="add__amount">
+          <span className="add__digits">
           <span className="add__baht" aria-hidden="true">฿</span>
           <MoneyInput
             className="num"
@@ -231,19 +203,29 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
             ariaLabel="Amount in baht"
             autoFocus={!editing}
           />
+          </span>
         </label>
+
+        {!editing && templates.length > 0 && (
+          <TemplateRow
+            templates={templates}
+            favorites={favorites}
+            accountIds={accountIds}
+            categoryNames={catNames}
+            onApply={applyTemplate}
+            onToggleFavorite={toggleFavorite}
+          />
+        )}
 
         {type === "expense" && (
           <Field label="Category">
-            <Select
+            <CategoryPicker
               options={catOpts}
               value={categoryId}
               onChange={(value) => {
                 setCategoryId(value);
                 setDirty(true);
               }}
-              label="Category"
-              placeholder="Select category"
             />
           </Field>
         )}
@@ -322,9 +304,10 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
           </p>
         )}
 
-        <Button block disabled={!valid || busy} onClick={submit}>
+        <Button block disabled={!valid || busy} onClick={submit} aria-describedby={hint ? "add-hint" : undefined}>
           {busy ? "Saving…" : editing ? "Save changes" : "Save"}
         </Button>
+        {hint && <p id="add-hint" className="add__hint" role="status">{hint}</p>}
 
         {editing &&
           (confirmDel ? (
@@ -364,4 +347,19 @@ function Field({
       {children}
     </div>
   );
+}
+
+function missingField(f: {
+  type: TxnType;
+  satang: number | null;
+  categoryId: string | null;
+  accountId: string | null;
+  fromId: string | null;
+  toId: string | null;
+}): string | null {
+  if (!f.satang || f.satang <= 0) return "Enter an amount";
+  if (f.type === "expense" && !f.categoryId) return "Pick a category";
+  if (f.type !== "transfer") return f.accountId ? null : "Pick an account";
+  if (!f.fromId || !f.toId) return "Pick both accounts";
+  return f.fromId === f.toId ? "Choose two different accounts" : null;
 }

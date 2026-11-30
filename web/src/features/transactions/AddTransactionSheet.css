@@ -36,12 +36,15 @@
 }
 
 .add__favorite {
-  min-width: 3rem;
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
-  padding: 0 var(--sp-2);
+  color: var(--ink-faint);
+}
+
+.add__favorite.is-on {
   color: var(--accent);
-  font-size: var(--t-caption);
-  font-weight: 700;
 }
 
 .add__stale {
@@ -79,16 +82,24 @@
   color: var(--ink-faint);
 }
 
-/* Amount is the hero of the sheet. */
+/* Amount is the hero of the sheet: the digits are centered, the ฿ hangs off their left. */
 .add__amount {
   display: flex;
-  align-items: baseline;
   justify-content: center;
-  gap: var(--sp-1);
-  padding: var(--sp-4) 0 var(--sp-2);
+  padding: var(--sp-3) 0 var(--sp-1);
+}
+
+.add__digits {
+  position: relative;
+  display: flex;
+  align-items: baseline;
 }
 
 .add__baht {
+  position: absolute;
+  top: 0.45em;
+  right: 100%;
+  margin-right: var(--sp-1);
   font-size: var(--t-figure);
   font-weight: 700;
   color: var(--ink-faint);
@@ -159,6 +170,31 @@
   display: flex;
   gap: var(--sp-3);
   align-items: flex-end;
+}
+
+/* Phones: Note and Date stack so the date field never runs past the gutter. */
+@media (max-width: 32rem) {
+  .add__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add__row .fld {
+    width: 100%;
+  }
+}
+
+/* Account chips scroll sideways: fade the right edge so the overflow reads. */
+.add .chips {
+  padding-inline-end: var(--sp-6);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--sp-6)), transparent);
+}
+
+.add__hint {
+  margin-top: calc(-1 * var(--sp-3));
+  text-align: center;
+  font-size: var(--t-label);
+  color: var(--ink-faint);
 }
 
 .add__error {

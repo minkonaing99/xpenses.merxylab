@@ -47,8 +47,9 @@ web/src/
 
 ## Screens
 
-Login · Dashboard (private-by-default balance, month flow, anomaly insight cards,
-upcoming recurring next 30 days, budget bars, category spend) · Ledger
+Login · Dashboard (private-by-default balance with In/Out/Net strip, anomaly
+insight cards, recent transactions, upcoming recurring next 30 days, in-use
+budget bars, category spend) · Ledger
 (day-grouped, URL-backed multi-select filters, search across all cursor pages, and a
 52/48 read-only detail split on wide iPads) · Add/Edit transaction sheet
 (expense/income/transfer) · Reports (month stats, category bars, month-over-month
@@ -57,7 +58,8 @@ comparison, daily-spend calendar heatmap) · Settings hub → Accounts / Categor
 navigation is shared across data screens via `MonthContext`.
 
 Dashboard sections can be hidden and reordered. Preferences are stored in
-`xpenses.dashboard-layout.v1`. Quick-add supports four saved favorites and six
+`xpenses.dashboard-layout.v1`; the Recent card is a visibility-only key
+(`recent`, defaults on for layouts saved before it existed). Quick-add supports four saved favorites and six
 visible favorite/recent templates total via `xpenses.favorite-templates.v1`.
 Deleted account/category references remain visible but disabled so the saved
 favorite can be removed. No database or API schema is involved.

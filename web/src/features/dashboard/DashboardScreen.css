@@ -108,22 +108,26 @@
   letter-spacing: 0.05em;
 }
 
-.hero__delta {
-  display: flex;
-  align-items: center;
-  gap: 0.35em;
-  margin-top: var(--sp-1);
+/* In / Out / Net under the balance; signed text carries the sign, tint backs it */
+.hero__strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.hero__strip dt {
   font-size: var(--t-label);
-  opacity: 0.9;
+  color: var(--ink-soft);
 }
 
-.hero__delta-num {
-  color: var(--ink) !important;
-  font-weight: 600;
-}
-
-.hero__spark {
-  display: none;
+.hero__strip dd {
+  margin: 2px 0 0;
+  white-space: nowrap;
+  font-size: clamp(var(--t-caption), 3.4vw, var(--t-body));
+  font-weight: 650;
 }
 
 .dash-customize { display: grid; gap: var(--sp-4); }
@@ -135,45 +139,6 @@
 .dash-customize label { min-height: 2.75rem; display: flex; align-items: center; gap: var(--sp-2); }
 .dash-customize__reset { min-height: 2.75rem; color: var(--danger); font-weight: 650; }
 
-/* Quick overview — colored icon rows in a white card */
-.ov {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-4);
-  background: var(--paper-raised);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-2);
-}
-
-.ovrow {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-2) 0;
-}
-
-.ovrow__icon {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--r-md);
-  color: var(--on-color);
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.ovrow__label {
-  flex: 1;
-  color: var(--ink-soft);
-}
-
-.ovrow__amt {
-  font-size: var(--t-lead);
-  font-weight: 650;
-}
-
 /* White cards */
 .card {
   padding: var(--sp-4);
@@ -182,10 +147,22 @@
   box-shadow: var(--shadow-2);
 }
 
+.card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
 .card__title {
   font-size: var(--t-lead);
   font-weight: 650;
-  margin-bottom: var(--sp-3);
+}
+
+.card__meta {
+  font-size: var(--t-label);
+  color: var(--ink-faint);
 }
 
 .card__empty {
@@ -248,8 +225,65 @@
   color: var(--danger);
 }
 
-.bud__limit {
+.bud__sep,
+.bud__nums .bud__limit {
+  color: var(--ink-faint) !important;
+}
+
+.bud + .bud {
+  border-top: 1px solid var(--line);
+}
+
+.bud__more {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 2.75rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-label);
   color: var(--ink-faint);
+}
+
+/* Recent: last few transactions, category-colored initial tiles */
+.recent {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+}
+
+.recent__tile {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--r-sm);
+  color: var(--on-color);
+  font-size: var(--t-label);
+  font-weight: 700;
+}
+
+.recent__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.recent__title {
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent__sub {
+  font-size: var(--t-caption);
+  color: var(--ink-faint);
+}
+
+.recent__amt {
+  font-weight: 650;
 }
 
 .bud__track {
@@ -378,7 +412,6 @@
   }
 
   .hero,
-  .ov,
   .dash > [class^="insights"] {
     grid-column: 1 / -1;
   }

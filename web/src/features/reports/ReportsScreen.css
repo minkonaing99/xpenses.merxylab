@@ -76,7 +76,7 @@
 /* Stat trio */
 .rstats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-3);
   padding: var(--sp-4);
   background: var(--paper-raised);
@@ -101,7 +101,8 @@
 }
 
 .stat__amt {
-  font-size: var(--t-lead);
+  white-space: nowrap;
+  font-size: clamp(var(--t-label), 4vw, var(--t-lead));
   font-weight: 650;
   letter-spacing: -0.01em;
 }

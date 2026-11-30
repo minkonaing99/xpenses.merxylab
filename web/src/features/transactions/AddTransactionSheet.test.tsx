@@ -48,22 +48,22 @@ afterEach(() => {
 describe("AddTransactionSheet", () => {
   it("keeps Save disabled until an expense is valid", async () => {
     renderApp(<AddTransactionSheet open onClose={() => {}} />);
-    await screen.findByRole("option", { name: "Food" });
+    await screen.findByRole("radio", { name: "Food" });
     const save = screen.getByRole("button", { name: "Save" });
     expect(save).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText("Amount in baht"), { target: { value: "120" } });
-    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "c1" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Food" }));
     expect(save).toBeEnabled();
   });
 
   it("creates an expense and closes", async () => {
     const onClose = vi.fn();
     renderApp(<AddTransactionSheet open onClose={onClose} />);
-    await screen.findByRole("option", { name: "Food" });
+    await screen.findByRole("radio", { name: "Food" });
 
     fireEvent.change(screen.getByLabelText("Amount in baht"), { target: { value: "120" } });
-    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "c1" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Food" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() =>
@@ -82,7 +82,7 @@ describe("AddTransactionSheet", () => {
 
   it("hides and never submits a note for transfers", async () => {
     renderApp(<AddTransactionSheet open onClose={() => {}} />);
-    await screen.findByRole("option", { name: "Food" });
+    await screen.findByRole("radio", { name: "Food" });
 
     fireEvent.change(screen.getByPlaceholderText("Optional"), { target: { value: "Private memo" } });
     fireEvent.click(screen.getByRole("radio", { name: "Transfer" }));
@@ -125,6 +125,38 @@ describe("AddTransactionSheet", () => {
     );
   });
 
+  it("says what is missing while Save is disabled", async () => {
+    renderApp(<AddTransactionSheet open onClose={() => {}} />);
+    await screen.findByRole("radio", { name: "Food" });
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(screen.getByText("Enter an amount")).toBeInTheDocument();
+    expect(save).toHaveAccessibleDescription("Enter an amount");
+
+    fireEvent.change(screen.getByLabelText("Amount in baht"), { target: { value: "120" } });
+    expect(screen.getByText("Pick a category")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Food" }));
+    expect(screen.queryByText("Pick a category")).not.toBeInTheDocument();
+    expect(save).not.toHaveAccessibleDescription();
+  });
+
+  it("asks for two different accounts on a transfer", async () => {
+    renderApp(<AddTransactionSheet open onClose={() => {}} />);
+    await screen.findByRole("radio", { name: "Food" });
+    fireEvent.click(screen.getByRole("radio", { name: "Transfer" }));
+    fireEvent.change(screen.getByLabelText("Amount in baht"), { target: { value: "120" } });
+    fireEvent.click(screen.getAllByRole("option", { name: "Bank" })[0]);
+    expect(screen.getByText("Choose two different accounts")).toBeInTheDocument();
+  });
+
+  it("puts the amount before the repeat templates and keeps one Save label", async () => {
+    renderApp(<AddTransactionSheet open onClose={() => {}} />);
+    const templates = await screen.findByRole("group", { name: "Repeat a recent transaction" });
+    const amount = screen.getByLabelText("Amount in baht");
+    expect(amount.compareDocumentPosition(templates) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByText("Save")).toHaveLength(1);
+  });
+
   it("prefills the form from a one-tap repeat chip", async () => {
     renderApp(<AddTransactionSheet open onClose={() => {}} />);
     const chip = await screen.findByRole("button", { name: /Coffee/ });
@@ -153,7 +185,7 @@ describe("AddTransactionSheet", () => {
     const onClose = vi.fn();
     vi.spyOn(window, "confirm").mockReturnValue(false);
     renderApp(<AddTransactionSheet open onClose={onClose} />);
-    await screen.findByRole("option", { name: "Food" });
+    await screen.findByRole("radio", { name: "Food" });
 
     fireEvent.change(screen.getByLabelText("Amount in baht"), { target: { value: "120" } });
     fireEvent.click(screen.getAllByRole("button", { name: "Close" })[0]);

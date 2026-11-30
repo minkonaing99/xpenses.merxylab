@@ -1,12 +1,10 @@
 .heat {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
   margin-top: var(--sp-2);
 }
 
-.heat-scroll { overflow-x: auto; scrollbar-width: none; }
-.heat-scroll::-webkit-scrollbar { display: none; }
 
 .heat__dow {
   text-align: center;
@@ -40,8 +38,13 @@
 .heat__events { position: absolute; right: 6px; bottom: 6px; left: 6px; display: grid; justify-items: center; gap: 2px; }
 .heat__event { color: inherit; text-decoration: underline; }
 
+/* Phones: seven columns fit the card; cells keep the date and amount only. */
 @media (max-width: 32rem) {
-  .heat { min-width: 36rem; }
+  .heat__cell { padding: 3px; }
+  .heat__date { top: 3px; left: 4px; font-size: 11px; }
+  .heat__amount { font-size: 10px; }
+  .heat__category { display: none; }
+  .heat__events { right: 3px; bottom: 3px; left: 3px; }
 }
 
 .heat__cell--blank {

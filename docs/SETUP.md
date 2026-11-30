@@ -124,7 +124,27 @@ Format: [Keep a Changelog](https://keepachangelog.com)
   express-rate-limit 8.7.5, ip-address 10.7.7, qs 6.17.1. `npm audit
   --omit=dev` clean; remaining minimatch/glob findings are jest dev-only.
 
+### Changed
+- Web Home: the balance card now holds a signed In / Out / Net strip (the
+  separate overview card and the unsigned "net this month" line are gone).
+  Budgets lists only budgets in use, fullest first, with an "N untouched" link
+  to `/settings/budgets`; bars grow from 0 unless motion is reduced. New Recent
+  card (last 3 transactions), hideable via the `recent` key in
+  `xpenses.dashboard-layout.v1`. Removed the unused `ui/Sparkline`.
+- Web Add sheet: amount sits above the repeat templates; the favorite toggle
+  is a star; categories are a colored chip grid (`CategoryPicker`, arrow-key
+  radio group) instead of a dropdown; a hint under Save says what is missing.
+
 ### Fixed
+- Web: Add sheet Note/Date row overflowed the right gutter on phones.
+- Web: Reports daily-spend heatmap forced sideways scroll on phones and cut
+  Saturday; it now fits 7 columns.
+- Web: Reports showed "vs last month" in red when last month had no spending;
+  it now says "No spending last month".
+- Web: Plans tab showed a back arrow.
+- Web: signed amounts in the Home strip and Reports In/Out/Net wrapped the
+  sign onto its own line on phones.
+- Web: over-budget spend on Home was never tinted (inline `Money` color won).
 - `GET /api/plans` returned budget `spent` as a string (MySQL SUM), so
   `forecastSpent` concatenated text and `overForecast` was wrong; MCP
   `get_plans` failed its schema check.

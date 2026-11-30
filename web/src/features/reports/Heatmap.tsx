@@ -38,7 +38,7 @@ export function Heatmap() {
   return (
     <section className="rcard">
       <h2 className="rcard__title">Daily spend</h2>
-      <div className="heat-scroll"><div className="heat">
+      <div className="heat">
         {DOW.map((d, i) => (
           <span key={`d${i}`} className="heat__dow" aria-hidden="true">
             {d}
@@ -64,7 +64,7 @@ export function Heatmap() {
             </div>
           );
         })}
-      </div></div>
+      </div>
     </section>
   );
 }

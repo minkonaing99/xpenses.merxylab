@@ -10,6 +10,7 @@ import {
 
 const LABELS: Record<DashboardSection, string> = {
   upcoming: "Upcoming",
+  recent: "Recent",
   accounts: "Accounts",
   budgets: "Budgets",
   spend: "Where it went",

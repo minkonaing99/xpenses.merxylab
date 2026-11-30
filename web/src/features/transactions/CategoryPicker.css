@@ -1,0 +1,50 @@
+/* Chips size to their names and wrap, so long names never truncate. */
+.catpick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.catpick__opt {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--paper-sunken);
+  font-size: var(--t-label);
+  font-weight: 550;
+  color: var(--ink);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.catpick__opt:active {
+  transform: scale(0.97);
+}
+
+.catpick__dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--r-full);
+  background: var(--cat);
+}
+
+.catpick__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Selected: a wash of the category color plus its border; text stays ink for contrast */
+.catpick__opt.is-on {
+  border-color: var(--cat);
+  background: color-mix(in oklch, var(--cat) 18%, var(--paper-raised));
+  font-weight: 650;
+}

@@ -11,7 +11,7 @@ import { api } from "../../lib/api";
 import { ReportsScreen } from "./ReportsScreen";
 import { fakeGet, renderApp } from "../../test/utils";
 import { money } from "../../test/money";
-import { currentMonth } from "../../lib/format";
+import { currentMonth, prevMonth } from "../../lib/format";
 
 const summary = {
   accounts: [{ id: "a1", name: "Cash", type: "cash", balance: 12000 }],
@@ -62,6 +62,22 @@ describe("ReportsScreen", () => {
     renderApp(<ReportsScreen />);
     // Both months resolve to the same mocked summary -> flat delta.
     expect(await screen.findByText(/flat vs last month/i)).toBeInTheDocument();
+  });
+
+  it("does not compare against a month with no spending", async () => {
+    const routes = fakeGet({
+      "/reports/category-spend": spend,
+      "/insights/comparisons": comparisons,
+      "/reports/daily-spend": dailySpend,
+    });
+    vi.mocked(api.get).mockImplementation(((path: string) => {
+      if (path === `/reports/summary?month=${prevMonth(currentMonth())}`) return Promise.resolve({ ...summary, monthExpense: 0 });
+      if (path.startsWith("/reports/summary")) return Promise.resolve(summary);
+      return routes(path);
+    }) as never);
+    renderApp(<ReportsScreen />);
+    expect(await screen.findByText("No spending last month")).toBeInTheDocument();
+    expect(screen.queryByText(/vs last month/)).not.toBeInTheDocument();
   });
 
   it("shows a per-category trend chip vs last month", async () => {

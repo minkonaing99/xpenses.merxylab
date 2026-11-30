@@ -55,7 +55,9 @@ export function ReportsScreen() {
 
           {expenseDelta !== null && (
             <p className="rmom">
-              {expenseDelta === 0 ? (
+              {prev.data?.monthExpense === 0 ? (
+                "No spending last month"
+              ) : expenseDelta === 0 ? (
                 "Flat vs last month"
               ) : (
                 <>

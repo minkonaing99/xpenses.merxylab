@@ -360,6 +360,15 @@ only when about a month of real use shows a need.
   starting balance; HOP fares were logged against KrungThai).
 - Log every expense for ~4 weeks; note real friction before building.
 
+### Done — 2026-11-30
+- Web UI pass (prototype: stageshow `xpenses-add`): Home balance card with
+  In/Out/Net strip, in-use budgets with growing bars, Recent card; Add sheet
+  amount-first order, star favorites, category chip grid, missing-field hint.
+- Fixes: Add sheet date overflow, heatmap phone fit, Reports zero-baseline
+  comparison, Plans back arrow, over-budget tint.
+- Follow-up (not done): Add sheet stays on "Saving..." while offline because
+  mutations pause (`networkMode: online`); close when `create.isPaused`.
+
 ### Done — 2026-10-06
 - `get_plans` fix (numeric budget `spent`), plan-delete 404, recurring id
   replay/409, `proxy-addr` CVE bump.

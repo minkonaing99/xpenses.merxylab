@@ -1,5 +1,5 @@
 export type DashboardGroup = "upcoming" | "accountsBudgets" | "spend";
-export type DashboardSection = "upcoming" | "accounts" | "budgets" | "spend";
+export type DashboardSection = "upcoming" | "recent" | "accounts" | "budgets" | "spend";
 
 export interface DashboardPreferences {
   order: DashboardGroup[];
@@ -8,7 +8,7 @@ export interface DashboardPreferences {
 
 export const DEFAULT_DASHBOARD_PREFERENCES: DashboardPreferences = {
   order: ["upcoming", "accountsBudgets", "spend"],
-  visible: { upcoming: true, accounts: true, budgets: true, spend: true },
+  visible: { upcoming: true, recent: true, accounts: true, budgets: true, spend: true },
 };
 
 const KEY = "xpenses.dashboard-layout.v1";

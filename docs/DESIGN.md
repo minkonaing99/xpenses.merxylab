@@ -87,10 +87,14 @@ No separate warning/info palette exists; anomaly and over-budget states use
 | `Sheet` | Bottom sheet / right drawer dialog with dirty-draft guard |
 | `MonthSwitcher` | Shared month navigation |
 | `PageHeader` | Title, back link, action slot |
-| `Donut`, `Sparkline` | Category split and trend charts |
+| `Donut` | Category split chart |
 | `Logo` | Brand mark |
 
 Feature screens compose these; shared form styles live in `ui/form.css`.
+Feature-level pieces worth knowing: `CategoryPicker` (category chip grid,
+arrow-key radio group, selected chip takes a wash of its category color),
+`TemplateRow` (repeat chips with a star favorite), Home's `BudgetsCard` and
+`RecentCard`.
 
 ## Interaction Patterns
 
@@ -101,6 +105,13 @@ Feature screens compose these; shared form styles live in `ui/form.css`.
 - Writes are offline-resumable; the global sync banner shows queued,
   sending, and failed writes (see WEB.md).
 - No toast system; feedback appears inline or in the sync banner.
+- Home: the balance card carries a signed In / Out / Net strip; Budgets lists
+  only budgets in use (fullest first) plus an "N untouched" link; budget bars
+  grow from 0 on load unless motion is reduced.
+- Add sheet order: type, amount, repeat templates, then fields. A disabled
+  Save has a caption saying what is missing (`aria-describedby`).
+- Reports heatmap drops per-day category text on narrow screens so the 7
+  columns fit.
 
 ## Accessibility
 

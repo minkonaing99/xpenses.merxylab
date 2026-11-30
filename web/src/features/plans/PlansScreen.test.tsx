@@ -36,6 +36,12 @@ describe("PlansScreen", () => {
     expect(screen.getByText("Forecast after plans")).toBeInTheDocument();
   });
 
+  it("has no back button on the Plans tab", async () => {
+    renderApp(<PlansScreen />);
+    expect(await screen.findByText("Forecast after plans")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+  });
+
   it("uses the transaction-style purchase form", async () => {
     renderApp(<PlansScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Add" }));

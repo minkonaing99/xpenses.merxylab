@@ -28,6 +28,12 @@ describe("DashboardCustomizer", () => {
     expect(onChange.mock.calls[1][0]).toEqual(DEFAULT_DASHBOARD_PREFERENCES);
   });
 
+  it("toggles the recent card", () => {
+    const onChange = setup();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Recent" }));
+    expect(onChange.mock.calls[0][0].visible.recent).toBe(false);
+  });
+
   it("supports pointer reordering from the grip", () => {
     const onChange = setup();
     const handle = screen.getByRole("button", { name: "Drag Where it went" });
