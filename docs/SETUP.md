@@ -118,6 +118,12 @@ Current version: `3.4.0` (changes since then are under Unreleased)
 Format: [Keep a Changelog](https://keepachangelog.com)
 
 ## [Unreleased]
+### Security
+- Server deps patched within semver ranges: body-parser 2.4.0 (via express
+  5.3.0, gzip trailing-bytes crash), zod 4.6.7, mysql2 3.26.0,
+  express-rate-limit 8.7.5, ip-address 10.7.7, qs 6.17.1. `npm audit
+  --omit=dev` clean; remaining minimatch/glob findings are jest dev-only.
+
 ### Fixed
 - `GET /api/plans` returned budget `spent` as a string (MySQL SUM), so
   `forecastSpent` concatenated text and `overForecast` was wrong; MCP
