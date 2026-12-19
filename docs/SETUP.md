@@ -62,6 +62,27 @@ runs `app.js`. `server/.env` is gitignored; `server/public/` is committed on
 purpose so the git-based deploy ships it, so rebuild and commit it with web
 changes.
 
+### Run with Docker (local)
+Two containers from `docker-compose.yml`: `db` (MySQL 8.4) and `app` (Node 20:
+builds `web/`, serves it plus the API same-origin, like production).
+```bash
+# secrets: server/.env.docker (gitignored). Keys: NODE_ENV, DB_USER, DB_PASSWORD,
+# DB_NAME, MYSQL_DATABASE/MYSQL_USER/MYSQL_PASSWORD (same values), MYSQL_ROOT_PASSWORD,
+# JWT_SECRET, CRON_SHARED_SECRET, PASSWORD_HASH_B64
+docker compose up -d --build     # app on http://localhost:8080 (bound to 127.0.0.1)
+docker compose logs -f app
+docker compose down              # stop; data stays in the db-data volume
+docker compose down -v           # stop AND wipe the database
+```
+- `docs/schema.sql` loads only on the first start (empty volume). Apply later
+  changes from `docs/new-changes-db.sql` by hand:
+  `docker compose exec -T db sh -c 'mysql -u root -p"$MYSQL_ROOT_PASSWORD" xpense' < docs/new-changes-db.sql`
+- The schema has no seed rows: add accounts and categories in the app.
+- MySQL runs with `mysql_native_password`: mysql2 rejects 8.4's default
+  `caching_sha2_password` over a non-TLS connection and `db/pool.js` sets no `ssl`.
+- `NODE_ENV=production` sets the `Secure` cookie flag. Browsers accept it on
+  `http://localhost`, not on a LAN IP over plain HTTP.
+
 ### Common Errors + Fixes
 | Error | Fix |
 |---|---|

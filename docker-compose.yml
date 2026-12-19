@@ -1,0 +1,36 @@
+# Local Docker deploy: one container for MySQL, one for the app (API + web).
+# Secrets live in server/.env.docker (gitignored). See docs/SETUP.md "Run with Docker".
+services:
+  db:
+    image: mysql:8.4
+    # mysql2 refuses 8.4's default caching_sha2_password over a non-TLS link; the app
+    # pool has no ssl option, so the app user is created with mysql_native_password.
+    command: ["--mysql-native-password=ON", "--authentication-policy=mysql_native_password"]
+    env_file: server/.env.docker
+    volumes:
+      - db-data:/var/lib/mysql
+      # Runs only when the volume is empty (first start).
+      - ./docs/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file: server/.env.docker
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      TZ: Asia/Bangkok
+    ports:
+      - "127.0.0.1:8080:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:

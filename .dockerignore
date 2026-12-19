@@ -1,0 +1,10 @@
+**/node_modules
+**/coverage
+**/dist
+.git
+graphify-out
+server/public
+**/.env
+**/.env.*
+!server/.env.example
+*.log
